@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Statements - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Account Statements</h2>
+    
+    <form method="get" th:action="@{/web/statements}">
+        <label>Month</label>
+        <input type="month" name="month" th:value="${selectedMonth}"/>
+        <button type="submit">Load</button>
+    </form>
+    
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Account</th>
+            <th>Month</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="account : ${accounts}">
+            <td th:text="${account.accountNo}"></td>
+            <td th:text="${selectedMonth}"></td>
+            <td>
+                <a th:href="@{/web/statements/download/csv(month=${selectedMonth}, accountId=${account.id})}">Download CSV</a>
+                <a th:href="@{/web/statements/download/xlsx(month=${selectedMonth}, accountId=${account.id})}">Download XLSX</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
+

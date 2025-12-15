@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Transfer History - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Transfer History</h2>
+    <p>Transfer ID: <span th:text="${transferId}"></span></p>
+    
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Version</th>
+            <th>Changed By</th>
+            <th>Timestamp</th>
+            <th>Summary</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="version : ${versions}">
+            <td th:text="${version.version}"></td>
+            <td th:text="${version.actorId}"></td>
+            <td th:text="${version.createdOn}"></td>
+            <td th:text="${version.changeSummary}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
+

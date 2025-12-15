@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Dashboard - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Welcome to FinBankX</h1>
+            <p class="text-muted" th:if="${user}">
+                Logged in as: <strong th:text="${user.email}"></strong> 
+                (<span th:text="${userRole}"></span>)
+            </p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Accounts</h5>
+                    <p class="card-text">View and manage your accounts</p>
+                    <a th:href="@{/web/accounts}" class="btn btn-primary">View Accounts</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Transfers</h5>
+                    <p class="card-text">Create and view money transfers</p>
+                    <a th:href="@{/web/transfers}" class="btn btn-primary">View Transfers</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Statements</h5>
+                    <p class="card-text">Download account statements</p>
+                    <a th:href="@{/web/statements}" class="btn btn-primary">View Statements</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row" sec:authorize="hasAnyRole('ADMIN','OPS')">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Audit Log</h5>
+                    <p class="card-text">View system audit logs</p>
+                    <a th:href="@{/web/audit}" class="btn btn-secondary">View Audit Log</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Regex Search</h5>
+                    <p class="card-text">Search accounts and ledger entries</p>
+                    <a th:href="@{/web/search}" class="btn btn-secondary">Search</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">API Documentation</h5>
+                    <p class="card-text">Access Swagger UI for API documentation and testing</p>
+                    <a href="/swagger-ui.html" target="_blank" class="btn btn-info">Open Swagger UI</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -45,6 +45,10 @@ public class UserPrincipal implements UserDetails {
         return passwordHash;
     }
     
+    public String getEmail() {
+        return email;
+    }
+    
     @Override
     public String getUsername() {
         return email;

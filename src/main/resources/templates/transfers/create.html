@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Create Transfer - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Create Transfer</h2>
+    
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    
+    <div th:if="${accounts == null || accounts.isEmpty()}" class="alert alert-warning">
+        <p>You need to create at least one account before making a transfer.</p>
+        <a th:href="@{/web/accounts/create}" class="btn btn-primary">Create Account</a>
+    </div>
+    
+    <form method="post" th:action="@{/web/transfers/create}" th:object="${transferRequest}" th:if="${accounts != null && !accounts.isEmpty()}">
+        <input type="hidden" name="idempotencyKey" th:value="${idempotencyKey}"/>
+        
+        <div class="mb-3">
+            <label class="form-label">Source Account <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{sourceAccountId}" required>
+                <option value="">-- Select Source Account --</option>
+                <option th:each="acc : ${accounts}" th:value="${acc.id}" th:text="${acc.accountNo + ' (' + acc.type + ' - Balance: ' + acc.currentBalance + ' ' + acc.currency + ')'}"></option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Destination Account <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{destinationAccountId}" required>
+                <option value="">-- Select Destination Account --</option>
+                <option th:each="acc : ${accounts}" th:value="${acc.id}" th:text="${acc.accountNo + ' (' + acc.type + ')'}"></option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Amount <span class="text-danger">*</span></label>
+            <input type="number" step="0.01" min="0.01" class="form-control" th:field="*{amount}" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Currency</label>
+            <input type="text" class="form-control" th:field="*{currency}" value="USD"/>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Transfer</button>
+        <a th:href="@{/web/transfers}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>
+

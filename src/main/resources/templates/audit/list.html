@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Audit Log - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Audit Log</h2>
+    
+    <form method="get" th:action="@{/web/audit}">
+        <div>
+            <label>Actor ID</label>
+            <input type="number" name="actorId" th:value="${actorId}"/>
+        </div>
+        <div>
+            <label>Action</label>
+            <input type="text" name="action" th:value="${action}"/>
+        </div>
+        <div>
+            <label>Entity Type</label>
+            <input type="text" name="entityType" th:value="${entityType}"/>
+        </div>
+        <div>
+            <label>Start Date</label>
+            <input type="datetime-local" name="startDate" th:value="${startDate}"/>
+        </div>
+        <div>
+            <label>End Date</label>
+            <input type="datetime-local" name="endDate" th:value="${endDate}"/>
+        </div>
+        <button type="submit">Filter</button>
+    </form>
+    
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>Actor ID</th>
+            <th>Action</th>
+            <th>Entity Type</th>
+            <th>Entity ID</th>
+            <th>Correlation ID</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="entry : ${auditEntries.content}">
+            <td th:text="${entry.timestamp}"></td>
+            <td th:text="${entry.actorId}"></td>
+            <td th:text="${entry.action}"></td>
+            <td th:text="${entry.entityType}"></td>
+            <td th:text="${entry.entityId}"></td>
+            <td th:text="${entry.correlationId}"></td>
+        </tr>
+        </tbody>
+    </table>
+    
+    <div th:replace="~{fragments/pagination :: pagination(${auditEntries})}"></div>
+</div>
+</body>
+</html>
+

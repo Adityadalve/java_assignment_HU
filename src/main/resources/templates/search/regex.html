@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Regex Search - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Regex Search</h2>
+    
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    
+    <form method="post" th:action="@{/web/search}">
+        <div>
+            <label>Pattern (max 128 chars)</label>
+            <input type="text" name="pattern" th:value="${pattern}" maxlength="128" required/>
+        </div>
+        <div>
+            <label>Scope</label>
+            <select name="scope" th:value="${scope}">
+                <option value="all">All</option>
+                <option value="accounts">Accounts</option>
+                <option value="ledger">Ledger</option>
+            </select>
+        </div>
+        <button type="submit">Search</button>
+    </form>
+    
+    <div th:if="${results != null && !results.isEmpty()}">
+        <h3>Results</h3>
+        <ul>
+            <li th:each="result : ${results}" th:text="${result}"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
+

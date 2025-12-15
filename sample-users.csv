@@ -1,0 +1,7 @@
+email,role,firstName,lastName,phone
+john.doe@example.com,CUSTOMER,John,Doe,1234567890
+jane.smith@example.com,BANKER,Jane,Smith,0987654321
+admin.user@example.com,ADMIN,Admin,User,5555555555
+ops.user@example.com,OPS,Ops,User,4444444444
+test.customer@example.com,CUSTOMER,Test,Customer,3333333333
+

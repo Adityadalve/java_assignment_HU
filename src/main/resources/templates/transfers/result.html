@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Transfer Result - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div th:if="${success}" class="alert alert-success">
+        Transfer created successfully!
+    </div>
+    
+    <h2>Transfer Result</h2>
+    <div th:if="${transfer}">
+        <p>Transfer ID: <span th:text="${transfer.id}"></span></p>
+        <p>Status: <span th:text="${transfer.status}"></span></p>
+        <p>Ledger Transaction ID: <span th:text="${transfer.ledgerTxnId}"></span></p>
+    </div>
+    
+    <a th:href="@{/web/transfers}">Back to Transfers</a>
+</div>
+</body>
+</html>
+

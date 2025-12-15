@@ -23,6 +23,7 @@ This milestone implements the core authentication and user management foundation
 - **Spring Data JPA**
 - **PostgreSQL** (production) / H2 (testing)
 - **Thymeleaf** (for future frontend)
+- **SpringDoc OpenAPI** (Swagger UI) for API documentation
 - **Maven**
 
 ## Prerequisites
@@ -84,6 +85,19 @@ mvn spring-boot:run
 
 The application will start on `http://localhost:8080`
 
+### 4. Access Swagger UI
+
+Once the application is running, access the interactive API documentation:
+
+- **Swagger UI:** http://localhost:8080/swagger-ui.html
+- **OpenAPI JSON:** http://localhost:8080/v3/api-docs
+
+Swagger UI provides:
+- Interactive API testing
+- Request/response examples
+- JWT authentication support
+- Complete API documentation
+
 ## Milestone 2 - Customers & Accounts
 - Customer profile CRUD with PII encryption (email/phone/address) via JPA converters
 - Account CRUD with status rules (ACTIVE/FROZEN/CLOSED) and unique accountNo/IBAN
@@ -127,6 +141,43 @@ The application will start on `http://localhost:8080`
 - Dev Task: Implement versioning store (max 10 versions), history API, and revert endpoint before POSTED.
 - Dev Task: Implement idempotency store (key + request hash + response) with TTL and conflict detection.
 - Dev Task: Implement scheduled jobs: daily interest accrual (banker’s rounding, system ledger account) and monthly statements (CSV/XLSX).
+
+## Milestone 4 - ACL, Audit, Rate Limits, Reporting
+- Enforce ACL/ownership on all customer/account/transfer reads & writes (CUSTOMER owns self; BANKER only assigned; ACL VIEW/UPDATE/DELETE per account).
+- Audit API (ADMIN/OPS): pageable/filterable by actor/action/entity/date; include correlationId, redacted payload.
+- Mask PII/account numbers in responses/logs unless role requires visibility.
+- Rate limiting: CUSTOMER 30/min, BANKER 60/min, OPS/ADMIN 120/min; respond 429 with Retry-After + metrics.
+- Regex search endpoint with validation (length/time limits) and optional region/branch scope.
+- Reporting summaries: totals by date (users/customers/accounts/transfers), encryption summary, pending rotations, reads/updates counters, deletions history; CSV/XLSX export.
+- Key rotation path: re-encrypt older encryption_version entities safely.
+
+### Milestone 4 User Stories / Tasks
+- As OPS/ADMIN, I can query audit logs with filters and see correlationId/redacted payload.
+- As CUSTOMER/BANKER, I’m blocked (403) when accessing non-owned/non-assigned resources.
+- As a caller, when over rate limit I receive 429 + Retry-After and see consistent error body.
+- As ADMIN/OPS, I can run regex search with guarded patterns/timeouts and scoped search.
+- Dev: Add rate limiter with role buckets; surface 429 with Retry-After.
+- Dev: Add summaries + CSV/XLSX export endpoints; enforce paging/size limits.
+- Dev: Implement key rotation job using encryption_version metadata.
+
+## Milestone 5 - Frontend (Thymeleaf) & Exports
+- Role-aware Thymeleaf UI with navbar/layout/pagination/alerts fragments; sec:authorize for gating.
+- Screens:
+  - Accounts list (filters: type/status), masked account numbers; link to “Create Transfer”.
+  - Transfers: new transfer form with hidden Idempotency-Key; list/history with version/ledger views.
+  - Admin bulk user import: CSV/XLSX upload; render per-row results; idempotent re-upload messaging.
+  - Audit view (OPS/ADMIN): filters + paginated table.
+  - Statements: month picker, download CSV/XLSX.
+  - Regex search: pattern input + scope; render matches/validation errors.
+- Exports: CSV/XLSX with standard headers, ISO-8601 timestamps, filenames reportType-yyyyMMdd-HHmmss.ext.
+- UX: show 401/403/429 (with Retry-After) and masked fields as provided by backend.
+
+### Milestone 5 User Stories / Tasks
+- As CUSTOMER/BANKER, I can browse accounts and initiate transfers from the UI with masked fields.
+- As ADMIN, I can bulk-import users and see per-row validation results in the UI.
+- As OPS/ADMIN, I can view audit logs and regex search results in the UI with paging/sorting.
+- As CUSTOMER, I can download monthly statements (CSV/XLSX) for a selected month.
+- Dev: Build Thymeleaf pages + fragments; wire server-driven pagination/sort/filter to backend params.
 
 ## API Endpoints
 
@@ -187,6 +238,73 @@ Include the JWT token in the Authorization header for protected endpoints:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
+
+### User Import (Admin Only)
+
+#### Import Users from CSV/XLSX
+
+Bulk import users from CSV or XLSX files. The import is idempotent - re-importing the same file will skip existing users.
+
+**REST API:**
+```http
+POST /api/users/import/csv
+POST /api/users/import/xlsx
+Authorization: Bearer <admin-jwt-token>
+Content-Type: multipart/form-data
+
+file: <csv-or-xlsx-file>
+```
+
+**Web UI:**
+- Navigate to: http://localhost:8080/web/users/import (Admin only)
+- Upload a CSV or XLSX file
+- View detailed import results with per-row validation
+
+**File Format:**
+- **Required Columns:** email, role, firstName, lastName
+- **Optional Columns:** phone
+- **Valid Roles:** CUSTOMER, BANKER, OPS, ADMIN
+
+**Sample CSV:**
+```csv
+email,role,firstName,lastName,phone
+user1@example.com,CUSTOMER,John,Doe,1234567890
+user2@example.com,BANKER,Jane,Smith,0987654321
+```
+
+**Response:**
+```json
+{
+  "totalRows": 2,
+  "successfulRows": 2,
+  "failedRows": 0,
+  "results": [
+    {
+      "lineNumber": 2,
+      "email": "user1@example.com",
+      "success": true,
+      "reason": "User created successfully",
+      "userId": 1
+    },
+    {
+      "lineNumber": 3,
+      "email": "user2@example.com",
+      "success": true,
+      "reason": "User already exists (idempotent)",
+      "userId": 2
+    }
+  ]
+}
+```
+
+**Validation:**
+- Rejects rows with missing required fields
+- Rejects rows with invalid roles
+- Rejects duplicate emails (within file or existing in database)
+- Returns per-row validation report with line numbers and error reasons
+- Idempotent: existing users (by email) are skipped without error
+
+**Note:** Imported users receive a randomly generated temporary password. They should reset their password on first login.
 
 ## Password Policy
 

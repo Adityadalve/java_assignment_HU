@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Create Account - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Create Account</h2>
+    
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <span th:text="${errorMessage}"></span>
+        <a th:if="${redirectUrl}" th:href="${redirectUrl}" class="btn btn-primary ms-2">Create Customer Profile</a>
+    </div>
+    
+    <form method="post" th:action="@{/web/accounts/create}" th:object="${accountRequest}" th:if="${customerId}">
+        <div class="mb-3">
+            <label class="form-label">Account Number</label>
+            <input type="text" class="form-control" th:field="*{accountNo}" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Type</label>
+            <select class="form-select" th:field="*{type}">
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" th:field="*{status}">
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Currency</label>
+            <input type="text" class="form-control" th:field="*{currency}" value="USD"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Initial Balance</label>
+            <input type="number" step="0.01" min="0" class="form-control" th:field="*{initialBalance}" placeholder="0.00"/>
+            <small class="form-text text-muted">Set the initial balance for this account. Leave empty for zero balance.</small>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Customer ID</label>
+            <input type="number" class="form-control" th:field="*{customerId}" readonly th:value="${customerId}"/>
+            <small class="form-text text-muted">This is your customer profile ID</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+        <a th:href="@{/web/accounts}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Import Users - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Bulk Import Users</h2>
+    
+    <div class="alert alert-info">
+        <h5>File Format Requirements</h5>
+        <ul>
+            <li><strong>Format:</strong> CSV or XLSX</li>
+            <li><strong>Required Columns:</strong> email, role, firstName, lastName</li>
+            <li><strong>Optional Columns:</strong> phone</li>
+            <li><strong>Valid Roles:</strong> CUSTOMER, BANKER, OPS, ADMIN</li>
+            <li><strong>Idempotent:</strong> Re-importing the same file will skip existing users (by email)</li>
+        </ul>
+        <p><strong>Sample CSV:</strong></p>
+        <pre>email,role,firstName,lastName,phone
+user1@example.com,CUSTOMER,John,Doe,1234567890
+user2@example.com,BANKER,Jane,Smith,0987654321</pre>
+    </div>
+    
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    
+    <form method="post" th:action="@{/web/users/import}" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="file" class="form-label">Select File (CSV or XLSX)</label>
+            <input type="file" class="form-control" id="file" name="file" accept=".csv,.xlsx,.xls" required/>
+            <small class="form-text text-muted">Maximum file size: 10MB</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Import Users</button>
+        <a th:href="@{/web/dashboard}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>
+

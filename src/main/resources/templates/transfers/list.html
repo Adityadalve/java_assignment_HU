@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Transfers - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Transfers</h2>
+    
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div class="mb-3">
+        <a th:href="@{/web/transfers/create}" class="btn btn-primary">Create New Transfer</a>
+    </div>
+    
+    <div class="filters mb-3">
+        <form method="get" th:action="@{/web/transfers}">
+            <select name="status" class="form-select d-inline-block" style="width: auto;">
+                <option value="">All Statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" 
+                        th:selected="${selectedStatus == s}" th:text="${s}"></option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+    </div>
+    
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>From Account</th>
+            <th>To Account</th>
+            <th>Amount</th>
+            <th>Currency</th>
+            <th>Status</th>
+            <th>Requested</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="transfer : ${transfers.content}">
+            <td th:text="${transfer.id}"></td>
+            <td th:text="${transfer.sourceAccountNo}"></td>
+            <td th:text="${transfer.destinationAccountNo}"></td>
+            <td th:text="${#numbers.formatDecimal(transfer.amount, 1, 2)}"></td>
+            <td th:text="${transfer.currency}"></td>
+            <td>
+                <span class="badge" 
+                      th:classappend="${transfer.status.name() == 'REQUESTED'} ? 'bg-warning' : 
+                                     (${transfer.status.name() == 'AUTHORIZED'} ? 'bg-info' : 
+                                     (${transfer.status.name() == 'POSTED'} ? 'bg-success' : 'bg-secondary'))"
+                      th:text="${transfer.status}"></span>
+            </td>
+            <td th:text="${transfer.createdOn != null ? #temporals.format(transfer.createdOn, 'yyyy-MM-dd HH:mm') : 'N/A'}"></td>
+            <td>
+                <div class="btn-group" role="group">
+                    <a th:href="@{/web/transfers/{id}/history(id=${transfer.id})}" 
+                       class="btn btn-sm btn-outline-info">History</a>
+                    <a th:href="@{/web/transfers/{id}/ledger(id=${transfer.id})}" 
+                       class="btn btn-sm btn-outline-info">Ledger</a>
+                    
+                    <!-- Authorize button - only for ADMIN/BANKER on REQUESTED transfers -->
+                    <form th:if="${(isAdmin || isBanker) && transfer.status.name() == 'REQUESTED'}" 
+                          th:action="@{/web/transfers/{id}/authorize(id=${transfer.id})}" 
+                          method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-warning" 
+                                onclick="return confirm('Authorize this transfer?')">Authorize</button>
+                    </form>
+                    
+                    <!-- Post button - only for ADMIN/BANKER on AUTHORIZED transfers -->
+                    <form th:if="${(isAdmin || isBanker) && transfer.status.name() == 'AUTHORIZED'}" 
+                          th:action="@{/web/transfers/{id}/post(id=${transfer.id})}" 
+                          method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-success" 
+                                onclick="return confirm('Post this transfer? This will finalize the transaction.')">Post</button>
+                    </form>
+                    
+                    <!-- Cancel button - for REQUESTED or AUTHORIZED transfers -->
+                    <form th:if="${transfer.status.name() == 'REQUESTED' || transfer.status.name() == 'AUTHORIZED'}" 
+                          th:action="@{/web/transfers/{id}/cancel(id=${transfer.id})}" 
+                          method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" 
+                                onclick="return confirm('Cancel this transfer?')">Cancel</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${transfers.empty}">
+            <td colspan="8" class="text-center">No transfers found</td>
+        </tr>
+        </tbody>
+    </table>
+    
+    <div th:replace="~{fragments/pagination :: pagination(${transfers})}"></div>
+</div>
+</body>
+</html>
+

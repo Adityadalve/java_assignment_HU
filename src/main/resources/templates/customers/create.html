@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Create Customer - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Create Customer Profile</h2>
+    
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    
+    <form method="post" th:action="@{/web/customers/create}" th:object="${customerRequest}">
+        <div class="mb-3">
+            <label class="form-label">Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" th:field="*{name}" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" th:field="*{email}" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-control" th:field="*{phone}"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" th:field="*{address}" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">KYC ID</label>
+            <input type="text" class="form-control" th:field="*{kycId}"/>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Customer Profile</button>
+        <a th:href="@{/web/accounts/create}" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE">Accounts - FinBankX</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Accounts</h2>
+        <a th:href="@{/web/accounts/create}" class="btn btn-primary">Create Account</a>
+    </div>
+    
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div class="filters mb-3">
+        <form method="get" th:action="@{/web/accounts}" class="row g-3">
+            <div class="col-md-4">
+                <select name="type" class="form-select" th:value="${selectedType}">
+                    <option value="">All Types</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select" th:value="${selectedStatus}">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-secondary">Filter</button>
+            </div>
+        </form>
+    </div>
+    
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Account No</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Balance</th>
+            <th>Currency</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="account : ${accounts.content}">
+            <td th:text="${account.accountNo}"></td>
+            <td th:text="${account.type}"></td>
+            <td th:text="${account.status}"></td>
+            <td th:text="${account.currentBalance}"></td>
+            <td th:text="${account.currency}"></td>
+            <td>
+                <a th:href="@{/web/transfers/create(sourceAccountId=${account.id})}" class="btn btn-sm btn-outline-primary">Create Transfer</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    
+    <div th:replace="~{fragments/pagination :: pagination(${accounts})}"></div>
+</div>
+</body>
+</html>
+

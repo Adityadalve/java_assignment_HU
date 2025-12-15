@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<div th:fragment="alerts">
+    <div th:if="${param.error}" class="alert alert-danger" th:text="${param.error}">Error</div>
+    <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}">Success</div>
+</div>
+

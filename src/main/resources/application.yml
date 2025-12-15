@@ -67,6 +67,17 @@ logging:
     name: logs/finbankx.log
 
 encryption:
-  secret: ${ENCRYPTION_SECRET:change-this-secret-in-production-32chars-minimum}
+  secret: ${ENCRYPTION_SECRET:change-this-secret-in-production-32chars}
   version: 1
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
 
