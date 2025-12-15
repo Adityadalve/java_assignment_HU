@@ -22,6 +22,10 @@ spring:
     suffix: .html
     cache: false
 
+  task:
+    scheduling:
+      enabled: true
+
 server:
   port: 8080
   servlet:
@@ -61,4 +65,8 @@ logging:
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - [%X{correlationId}] - %msg%n"
   file:
     name: logs/finbankx.log
+
+encryption:
+  secret: ${ENCRYPTION_SECRET:change-this-secret-in-production-32chars-minimum}
+  version: 1
 

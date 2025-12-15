@@ -4,7 +4,6 @@ import com.finbankx.dto.AuthResponse;
 import com.finbankx.dto.LoginRequest;
 import com.finbankx.dto.RegisterRequest;
 import com.finbankx.exception.InvalidCredentialsException;
-import com.finbankx.model.Role;
 import com.finbankx.model.User;
 import com.finbankx.security.JwtTokenProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,5 +54,7 @@ public class AuthService {
         return new AuthResponse(token, "Bearer", user.getId(), user.getEmail(), user.getRole().name());
     }
 }
+
+
 
 

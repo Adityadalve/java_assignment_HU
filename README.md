@@ -84,6 +84,50 @@ mvn spring-boot:run
 
 The application will start on `http://localhost:8080`
 
+## Milestone 2 - Customers & Accounts
+- Customer profile CRUD with PII encryption (email/phone/address) via JPA converters
+- Account CRUD with status rules (ACTIVE/FROZEN/CLOSED) and unique accountNo/IBAN
+- Ownership/ACL enforcement for CUSTOMER vs BANKER scope; 403 with correlationId on denial
+- Masking of PII and account numbers in responses/logs when visibility not required
+- Pagination/filtering for customers/accounts; role-aware Thymeleaf views for lists
+- Audit trail for reads/writes of sensitive resources
+
+### Milestone 2 User Stories / Tasks
+- As an ADMIN, I can create/update customers with encrypted PII so stored data is protected at rest.
+- As an ADMIN/BANKER, I can create accounts with unique accountNo/IBAN and set status so lifecycle rules apply.
+- As a CUSTOMER, I can view my own masked profile/accounts and see unmasked only where allowed by role/ACL.
+- As a BANKER, I can view/manage only assigned customers/accounts; others return 403 with correlationId.
+- As any role, I can list customers/accounts with paging, sorting, and filters (type/status/date) via Thymeleaf UI.
+- As OPS/ADMIN, I can view audit entries for sensitive reads/writes with actor, entity, timestamp.
+- Dev Task: Implement JPA AttributeConverters for AES-GCM encryption + metadata (encryption_version, last_encrypted_on).
+- Dev Task: Implement masking utilities for email/phone/accountNo and apply in DTOs/views/logging.
+- Dev Task: Add ACL checks (ownership, assignments) to customer/account service methods and controllers.
+- Dev Task: Add pagination/search specs and Thymeleaf pages with role-aware menus and masked fields.
+
+## Milestone 3 - Transfers & Ledger
+- Transfer lifecycle: REQUESTED -> AUTHORIZED -> POSTED with cancellation rules
+- Holds/reservations during AUTHORIZED; validation of limits, funds, status, currency
+- Idempotent POST /transfers with Idempotency-Key TTL; 409 on mismatched payload
+- Double-entry ledger invariant per ledgerTxnId (DEBIT/CREDIT), append-only entries
+- Versioning: updates before POSTED create new versions; history and revert endpoints
+- Concurrency controls/locking on source account during auth/post; clear error codes
+- Scheduled daily interest accrual (savings), monthly statements (CSV/XLSX)
+
+### Milestone 3 User Stories / Tasks
+- As a CUSTOMER, I can request a transfer between my accounts; system enforces status, currency, holds, and limits.
+- As a BANKER/ADMIN, I can authorize or cancel an AUTHORIZED transfer with reason codes; POSTED transfers are immutable.
+- As a CUSTOMER/ADMIN, I can view transfer history and revert to a prior version while not POSTED; revert creates a new version.
+- As any role with access, I can view ledger entries (DEBIT/CREDIT pair) per transfer with invariant maintained.
+- As a client, when I send POST /transfers with the same Idempotency-Key and payload, I get the original response; mismatched payload returns 409.
+- As OPS/ADMIN, I can view audit logs for transfer state changes with actor, reason, correlationId.
+- Dev Task: Implement transfer state machine with validation (limits, holds, status, funds) and audit hooks.
+- Dev Task: Implement holds table and clearing logic on POSTED/cancel; compute available balance as balance - holds.
+- Dev Task: Implement double-entry ledger posting with transactional invariant checks and append-only entries.
+- Dev Task: Implement optimistic/pessimistic locking on source account (or DB constraint) to prevent double booking.
+- Dev Task: Implement versioning store (max 10 versions), history API, and revert endpoint before POSTED.
+- Dev Task: Implement idempotency store (key + request hash + response) with TTL and conflict detection.
+- Dev Task: Implement scheduled jobs: daily interest accrual (banker’s rounding, system ledger account) and monthly statements (CSV/XLSX).
+
 ## API Endpoints
 
 ### Authentication
@@ -235,5 +279,7 @@ This enables:
 ## License
 
 This is an educational project for assignment purposes.
+
+
 
 

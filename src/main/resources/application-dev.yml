@@ -12,3 +12,5 @@ logging:
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
 
 
+
+

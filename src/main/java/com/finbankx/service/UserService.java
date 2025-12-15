@@ -2,9 +2,9 @@ package com.finbankx.service;
 
 import com.finbankx.dto.RegisterRequest;
 import com.finbankx.exception.UserAlreadyExistsException;
-import com.finbankx.model.Role;
 import com.finbankx.model.User;
 import com.finbankx.repository.UserRepository;
+import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,10 +42,12 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
     
-    public User findById(Long id) {
+    public User findById(@NonNull Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }
+
+
 
 
